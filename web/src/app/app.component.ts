@@ -11,10 +11,10 @@ const DEFAULT_LON = 88.2636;
 const DEFAULT_ZOOM = 14;
 const MIN_RADIUS = 100;
 const MAX_RADIUS = 10000;
-const DATA_AREA_MIN_LAT = 22.53;
-const DATA_AREA_MAX_LAT = 22.65;
+const DATA_AREA_MIN_LAT = 22.45;
+const DATA_AREA_MAX_LAT = 22.70;
 const DATA_AREA_MIN_LON = 88.24;
-const DATA_AREA_MAX_LON = 88.35;
+const DATA_AREA_MAX_LON = 88.48;
 
 const CATEGORY_COLORS: Record<string, string> = {
   school: '#16a34a',

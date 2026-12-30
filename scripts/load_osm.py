@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BBOX = "22.53,88.24,22.65,88.35"  # south,west,north,east
+BBOX = "22.45,88.24,22.70,88.48"  # south,west,north,east
 QUERY = f"""
 [out:json][timeout:60];
 node["amenity"~"^(school|college|hospital|pharmacy|bank|police)$"]({BBOX});
