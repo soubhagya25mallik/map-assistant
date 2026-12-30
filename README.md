@@ -54,7 +54,7 @@ The default LLM settings in `.env.example` are:
 .venv\Scripts\python scripts\load_osm.py
 ```
 
-This loads public OpenStreetMap amenity nodes (`school`, `college`, `hospital`, `pharmacy`, `bank`, `police`) for the Howrah bounding box `22.53,88.24,22.65,88.35` via Overpass and upserts them into PostGIS.
+This loads public OpenStreetMap amenity nodes (`school`, `college`, `hospital`, `pharmacy`, `bank`, `police`) for the Howrah bounding box `22.45,88.24,22.70,88.48` via Overpass and upserts them into PostGIS.
 
 ### 5. Run the API
 
