@@ -22,5 +22,6 @@ def ask_question(
     q: str = Query(min_length=3, max_length=300),
     lat: float = Query(22.5958, ge=-90, le=90),
     lon: float = Query(88.2636, ge=-180, le=180),
+    radius: int | None = Query(None, ge=100, le=10000),
 ):
-    return ask(q, lat, lon)
+    return ask(q, lat, lon, radius)

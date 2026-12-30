@@ -1,0 +1,210 @@
+<div class="app-shell">
+  <aside class="panel">
+    <div class="panel-header">
+      <p class="eyebrow">OpenStreetMap-powered local search</p>
+      <h1>Map Assistant</h1>
+      <p class="subtitle">
+        Ask for nearby places around the selected map point. Click the map to move the search location.
+      </p>
+    </div>
+
+    <div class="search-block">
+      <label class="label" for="question">Your question</label>
+      <div class="input-row">
+        <input
+          id="question"
+          name="question"
+          type="text"
+          [(ngModel)]="question"
+          (keyup.enter)="submit()"
+          placeholder="e.g. Find hospitals within 2 km"
+          maxlength="300"
+          [disabled]="loading"
+          autocomplete="off"
+        />
+        <button class="primary-btn" type="button" (click)="submit()" [disabled]="loading || !question.trim()">
+          {{ loading ? 'Searching…' : 'Ask' }}
+        </button>
+      </div>
+
+      <div class="examples">
+        <span class="examples-label">Try:</span>
+        <button
+          type="button"
+          class="chip"
+          *ngFor="let ex of exampleQuestions"
+          (click)="useExample(ex)"
+          [disabled]="loading"
+        >
+          {{ ex }}
+        </button>
+      </div>
+
+      <p class="coords">
+        Search location: <span>{{ searchLat | number: '1.5-5' }}, {{ searchLon | number: '1.5-5' }}</span>
+      </p>
+
+      <div class="radius-control">
+        <div class="radius-header">
+          <label class="label" for="radius">Search radius</label>
+          <span class="radius-value">{{ radiusLabel }}</span>
+        </div>
+        <label class="auto-toggle">
+          <input
+            type="checkbox"
+            [checked]="autoRadius"
+            (change)="onAutoChange($any($event.target).checked)"
+          />
+          <span>Auto — let the model choose</span>
+        </label>
+        <input
+          id="radius"
+          class="radius-slider"
+          type="range"
+          [min]="minRadius"
+          [max]="maxRadius"
+          [step]="radiusStep"
+          [value]="radius"
+          [disabled]="autoRadius"
+          (input)="onRadiusInput($any($event.target).value)"
+          (change)="onRadiusChange()"
+        />
+        <div class="radius-scale"><span>100 m</span><span>10 km</span></div>
+      </div>
+    </div>
+
+    <div class="status-area" aria-live="polite">
+      <div *ngIf="locating" class="status loading location-loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <div>
+          <strong>Getting your location…</strong>
+          <p>Waiting for your browser's location (up to 10 seconds).</p>
+        </div>
+      </div>
+
+      <div *ngIf="locationError" class="status error location-error">
+        <strong>Could not get current location</strong>
+        <p>{{ locationError }}</p>
+      </div>
+
+      <div *ngIf="locationWarning" class="status warning location-warning">
+        <strong>Outside data area</strong>
+        <p>{{ locationWarning }}</p>
+      </div>
+
+      <div *ngIf="loading" class="status loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <div>
+          <strong>Looking up places…</strong>
+          <p>This can take around 10 seconds while the local model answers.</p>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && error" class="status error">
+        <strong>Something went wrong</strong>
+        <p>{{ error }}</p>
+      </div>
+
+      <div *ngIf="!loading && !error && answer" class="status answer">
+        <strong>Answer</strong>
+        <p>{{ answer }}</p>
+      </div>
+
+      <div *ngIf="!loading && !error && hasSearched && places.length === 0" class="status empty">
+        <strong>No places found</strong>
+        <p>Try a different category, a larger radius, or move the search point on the map.</p>
+      </div>
+
+      <div class="steps-panel" *ngIf="steps.length > 0">
+        <button
+          type="button"
+          class="steps-toggle"
+          (click)="stepsOpen = !stepsOpen"
+          [attr.aria-expanded]="stepsOpen"
+          aria-controls="steps-body"
+        >
+          <span class="steps-toggle-left">
+            <span class="steps-title">Steps</span>
+            <span class="count">{{ steps.length }}</span>
+          </span>
+          <span class="steps-chevron" [class.open]="stepsOpen" aria-hidden="true">▾</span>
+        </button>
+        <div id="steps-body" class="steps-body" *ngIf="stepsOpen">
+          <ul class="steps-list">
+            <li class="step-item" *ngFor="let step of steps; let i = index">
+              <div class="step-main">
+                <span class="step-index">{{ i + 1 }}</span>
+                <span class="step-tool">{{ step.tool }}</span>
+                <span class="step-args" *ngIf="formatStepArgs(step.arguments)">{{ formatStepArgs(step.arguments) }}</span>
+              </div>
+              <div class="step-meta">
+                <span class="step-pill">{{ step.result_count }} result{{ step.result_count === 1 ? '' : 's' }}</span>
+                <span class="step-time">{{ formatStepTime(step.time) }}</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-header">
+      <h2>Results</h2>
+      <span class="count" *ngIf="places.length > 0">{{ places.length }}</span>
+    </div>
+
+    <ul class="results-list" *ngIf="places.length > 0">
+      <li
+        *ngFor="let place of places; let i = index"
+        class="result-item"
+        [attr.data-result-index]="i"
+        (click)="selectPlace(i)"
+        (keydown.enter)="selectPlace(i)"
+        tabindex="0"
+        role="button"
+      >
+        <div class="result-top">
+          <span class="result-name">{{ displayName(place) }}</span>
+          <span class="distance">{{ formatDistance(place.distance_m) }}</span>
+        </div>
+        <div class="result-meta">
+          <span class="category-pill">{{ place.category }}</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="results-placeholder" *ngIf="!loading && places.length === 0 && !hasSearched">
+      <p>Results will appear here. Each place will also be shown as a marker on the map.</p>
+    </div>
+
+    <footer class="panel-footer">
+      <span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</span>
+    </footer>
+  </aside>
+
+  <main class="map-wrap">
+    <div #mapEl id="map" class="map" aria-label="Map showing search location and results"></div>
+    <div class="map-hint">Click the map to set the search location</div>
+    <button
+      type="button"
+      class="locate-btn"
+      (click)="goToCurrentLocation()"
+      [disabled]="locating"
+      [attr.aria-busy]="locating"
+    >
+      <span *ngIf="locating" class="spinner locate-spinner" aria-hidden="true"></span>
+      <span>{{ locating ? 'Locating…' : 'Go to my current location' }}</span>
+    </button>
+    <div class="map-legend" aria-label="Marker legend">
+      <div class="legend-title">Legend</div>
+      <div class="legend-item" *ngFor="let item of legend">
+        <span
+          class="legend-dot"
+          [class.legend-dot--ring]="item.ring"
+          [style.background-color]="item.ring ? '#ffffff' : item.color"
+          [style.border-color]="item.color"
+        ></span>
+        <span>{{ item.label }}</span>
+      </div>
+    </div>
+  </main>
+</div>
