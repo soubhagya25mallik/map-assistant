@@ -13,7 +13,9 @@ handle some two-step questions, and no paid LLM API is needed.
 
 ## Screenshots
 
-Screenshots are in [`docs/`](docs/).
+Screenshots are in 
+![Map showing nearby pharmacies](docs/map.png)
+![Agent steps for a two-step question](docs/steps.png)
 
 ## Setup
 
